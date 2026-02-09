@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Cadastro do Cliente • QR Code</title>
+  <meta name="theme-color" content="#1e88e5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="011.png" type="image/png">
+  <link rel="apple-touch-icon" href="011.png">
+  <style>
+    :root {
+      --bg: #0b1226;
+      --bg-grad-1: #0b1226;
+      --bg-grad-2: #0e1833;
+      --card: transparent;
+      --text: #e8edf5;
+      --muted: #aab5c7;
+      --border: transparent;
+      --primary: #1976d2;
+      --primary-ink: #ffffff;
+      --input-bg: rgba(255,255,255,.06);
+      --shadow: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0a0f1f;
+        --bg-grad-1: #0a0f1f;
+        --bg-grad-2: #0d1428;
+        --card: transparent;
+        --text: #e5e9f2;
+        --muted: #a6b1c5;
+        --border: transparent;
+        --primary: #4aa0ff;
+        --primary-ink: #0a0f1f;
+        --input-bg: rgba(255,255,255,.08);
+        --shadow: none;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
+    }
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .appbar {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0;
+      color: #fff;
+      background: transparent;
+      backdrop-filter: none;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: .3px;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 0;
+      box-shadow: none;
+      object-fit: cover;
+      transform: scale(1);
+      transition: transform .18s ease;
+    }
+    .brand:hover .brand-logo { transform: scale(1.06); }
+    .container {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .card {
+      width: 100%;
+      max-width: none;
+      background: transparent;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: hidden;
+      animation: cardEnter .6s cubic-bezier(.2,.8,.2,1) both;
+    }
+    @keyframes cardEnter {
+      from { transform: translateY(24px) scale(.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .section { padding: 0; }
+    #cadastro, #salvo {
+      width: 96vw;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    #cadastro {
+      width: calc(100vw - 2vw);
+      max-width: none;
+      margin: 1vw;
+      border: none;
+    }
+    .title { font-size: 18px; font-weight: 700; letter-spacing: .2px; margin-bottom: 14px; }
+    .subtitle { font-size: 13px; color: var(--muted); margin-top: -4px; margin-bottom: 16px; }
+    .field { position: relative; margin-bottom: 14px; }
+    .field input {
+      width: 100%;
+      padding: 14px 12px;
+      border-radius: 0;
+      border: none;
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s, transform .12s;
+    }
+    .field input:focus {
+      box-shadow: none;
+      transform: translateY(-1px);
+    }
+    .field label {
+      position: static;
+      display: block;
+      margin-bottom: 6px;
+      padding: 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .2px;
+      border-radius: 0;
+      pointer-events: none;
+      transition: color .2s;
+    }
+    .actions { display: grid; gap: 10px; margin-top: 6px; }
+    .btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: 0;
+      background: var(--primary);
+      color: var(--primary-ink);
+      padding: 12px 16px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      cursor: pointer;
+      box-shadow: none;
+      transition: transform .08s ease, box-shadow .18s ease, filter .18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn:active { transform: scale(.98); filter: brightness(.98); }
+    .btn::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(255,255,255,.45) 0%, rgba(255,255,255,0) 60%);
+      opacity: 0;
+      transition: width .35s ease, height .35s ease, opacity .25s ease;
+    }
+    .btn:active::after { width: 240px; height: 240px; opacity: 1; }
+    .saved {
+      background: transparent;
+      border-top: none;
+    }
+    .saved .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: start;
+    }
+    .kv { font-size: 14px; }
+    .kv strong { display: inline-block; min-width: 80px; color: var(--muted); font-weight: 600; }
+    .qr {
+      display: grid;
+      place-items: center;
+      padding-top: 10px;
+    }
+    .qr img, .qr canvas {
+      width: 260px;
+      height: 260px;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    .snackbar {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(12px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 0;
+      box-shadow: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s, transform .22s;
+      font-size: 14px;
+    }
+    .snackbar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .bell {
+      position: fixed;
+      right: 14px;
+      top: 12px;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-radius: 999px;
+      box-shadow: 0 10px 20px rgba(0,0,0,.25);
+      z-index: 120;
+      transform: translateY(-12px);
+      opacity: 0;
+      transition: opacity .22s, transform .22s;
+    }
+    .bell.show { opacity: 1; transform: translateY(0); }
+    .bell .icon { font-size: 20px; line-height: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    .splash {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
+      display: grid;
+      place-items: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .splash.show { opacity: 1; pointer-events: auto; }
+    .splash .box {
+      display: grid;
+      gap: 18px;
+      justify-items: center;
+      text-align: center;
+      color: #fff;
+      transform: translateY(10px);
+      animation: cardEnter .6s cubic-bezier(.2,.8,.2,1);
+    }
+    .splash .logo {
+      width: 120px;
+      height: 120px;
+      border-radius: 0;
+      box-shadow: none;
+      object-fit: cover;
+    }
+    .loader {
+      width: 12px;
+      height: 12px;
+      background: #fff;
+      border-radius: 50%;
+      animation: splashPulse 1s ease-in-out infinite;
+    }
+    @keyframes splashPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.6); opacity: .8; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="appbar">
+      <div class="brand">
+        <img class="brand-logo" src="011.png" alt="Logo">
+        <span>Transportadora</span>
+      </div>
+    </header>
+    <main class="container">
+      <div class="card">
+        <form id="cadastro" class="section" novalidate>
+          <div class="hero" style="display:grid;place-items:center;margin:12px 0 8px;">
+            <img src="011.png" alt="Logo" class="form-logo" width="200" height="200" style="width:200px;height:200px;object-fit:cover;">
+          </div>
+          <div class="title">Dados do cliente</div>
+          <p class="subtitle">Preencha e toque em Continuar para salvar e gerar o QR.</p>
+          <div class="field">
+            <label for="nome">Nome completo</label>
+            <input id="nome" name="nome" type="text" minlength="3" required autocomplete="name" aria-label="Nome completo">
+          </div>
+          <div class="field">
+            <label for="endereco">Endereço</label>
+            <input id="endereco" name="endereco" type="text" minlength="6" required autocomplete="street-address" aria-label="Endereço">
+          </div>
+          <div class="field">
+            <label for="codigo">Código (7 letras/números)</label>
+            <input id="codigo" name="codigo" type="text" inputmode="latin-prose" pattern="[A-Za-z0-9]{7}" maxlength="7" required aria-label="Código alfanumérico de 7 caracteres">
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit">Continuar</button>
+          </div>
+        </form>
+        <section id="salvo" class="section saved" hidden>
+          <div class="title">Cadastro salvo</div>
+          <div class="row">
+            <div>
+              <div class="kv"><strong>Nome</strong> <span id="salvo-nome"></span></div>
+              <div class="kv"><strong>Endereço</strong> <span id="salvo-endereco"></span></div>
+              <div class="kv"><strong>Código</strong> <span id="salvo-codigo"></span></div>
+            </div>
+            <div>
+              <button id="copiar" class="btn" type="button">Copiar dados</button>
+            </div>
+          </div>
+          <div class="qr">
+            <img id="qr" alt="QR Code" width="260" height="260">
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+  <div id="bell" class="bell" hidden><span class="icon">🔔</span></div>
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="box">
+      <img src="011.png" alt="Logo" class="logo" width="120" height="120">
+      <div class="loader"></div>
+      <div>Carregando…</div>
+    </div>
+  </div>
+  <script>
+    const KEY = 'cliente_transportadora';
+    const form = document.getElementById('cadastro');
+    const snackbar = document.getElementById('snackbar');
+    const savedSection = document.getElementById('salvo');
+    const qrImg = document.getElementById('qr');
+    const splash = document.getElementById('splash');
+    const bell = document.getElementById('bell');
+    const appbar = document.querySelector('.appbar');
+
+    function showSnack(text) {
+      snackbar.textContent = text;
+      snackbar.classList.add('show');
+      setTimeout(() => snackbar.classList.remove('show'), 2000);
+    }
+    function sanitize(s) {
+      return s.replace(/[<>]/g, '').trim();
+    }
+    function composeData(cliente) {
+      return JSON.stringify({
+        nome: cliente.nome,
+        endereco: cliente.endereco,
+        codigo: cliente.codigo
+      });
+    }
+    function genQR(data) {
+      const size = 256;
+      const url = 'https://api.qrserver.com/v1/create-qr-code/?format=svg&size=' + size + 'x' + size + '&data=' + encodeURIComponent(data);
+      qrImg.src = url;
+    }
+    function scheduleBell() {
+      if (bell.dataset.scheduled === '1') return;
+      bell.dataset.scheduled = '1';
+      const show = () => {
+        bell.hidden = false;
+        bell.classList.add('show');
+        showSnack('Aguarde seu pedido está sendo separado');
+        setTimeout(() => bell.classList.remove('show'), 8000);
+      };
+      show();
+      setInterval(show, 47 * 60 * 1000);
+    }
+    function fillSaved(cliente) {
+      document.getElementById('salvo-nome').textContent = cliente.nome;
+      document.getElementById('salvo-endereco').textContent = cliente.endereco;
+      document.getElementById('salvo-codigo').textContent = cliente.codigo;
+      savedSection.hidden = false;
+      savedSection.style.animation = 'cardEnter .5s cubic-bezier(.2,.8,.2,1)';
+      genQR(composeData(cliente));
+    }
+    function loadSaved() {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      try {
+        const cliente = JSON.parse(raw);
+        const ok =
+          cliente &&
+          typeof cliente.nome === 'string' &&
+          typeof cliente.endereco === 'string' &&
+          typeof cliente.codigo === 'string' &&
+          /^[A-Za-z0-9]{7}$/.test(cliente.codigo);
+        if (!ok) throw new Error('invalid');
+        fillSaved(cliente);
+        form.style.display = 'none';
+        scheduleBell();
+      } catch (e) {
+        localStorage.removeItem(KEY);
+        showSnack('Dados inválidos encontrados. Cadastre novamente.');
+      }
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (localStorage.getItem(KEY)) {
+        showSnack('Cadastro já realizado');
+        return;
+      }
+      const nome = sanitize(document.getElementById('nome').value);
+      const endereco = sanitize(document.getElementById('endereco').value);
+      const codigo = sanitize(document.getElementById('codigo').value);
+      const codeOk = /^[A-Za-z0-9]{7}$/.test(codigo);
+      if (!nome || !endereco || !codeOk) {
+        showSnack('Verifique os campos: código deve ter 7 letras/números');
+        return;
+      }
+      const cliente = { nome, endereco, codigo };
+      try {
+        localStorage.setItem(KEY, JSON.stringify(cliente));
+      } catch (e) {
+        showSnack('Não foi possível salvar seus dados');
+        return;
+      }
+      savedSection.hidden = true;
+      if (appbar) appbar.style.display = 'none';
+      splash.classList.add('show');
+      const data = composeData(cliente);
+      genQR(data);
+      setTimeout(() => {
+        fillSaved(cliente);
+        form.style.display = 'none';
+        splash.classList.remove('show');
+        showSnack('Dados salvos e QR gerado');
+        scheduleBell();
+        if (appbar) appbar.style.display = 'flex';
+      }, 7000);
+    });
+    document.getElementById('copiar').addEventListener('click', async () => {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return;
+        await navigator.clipboard.writeText(raw);
+        showSnack('Dados copiados');
+      } catch (e) {
+        showSnack('Não foi possível copiar');
+      }
+    });
+    loadSaved();
+    window.addEventListener('load', () => {
+      if (appbar) appbar.style.display = 'none';
+      splash.classList.add('show');
+      setTimeout(() => {
+        splash.classList.remove('show');
+        if (appbar) appbar.style.display = 'flex';
+      }, 3000);
+    });
+  </script>
+</body>
+</html>
+
